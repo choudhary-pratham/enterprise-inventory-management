@@ -1,5 +1,7 @@
 package com.pratham.devpilot.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.pratham.devpilot.dto.request.CodeAnalysisRequest;
 import com.pratham.devpilot.dto.response.CodeAnalysisResponse;
 import com.pratham.devpilot.service.CodeAnalysisService;
@@ -19,7 +21,7 @@ public class CodeAnalysisController {
 
     @PostMapping("/analyze")
     public ResponseEntity<CodeAnalysisResponse> analyze(
-            @Valid @RequestBody CodeAnalysisRequest request) {
+            @Valid @RequestBody CodeAnalysisRequest request) throws JsonMappingException, JsonProcessingException {
 
         return ResponseEntity.ok(
                 codeAnalysisService.analyze(request));
