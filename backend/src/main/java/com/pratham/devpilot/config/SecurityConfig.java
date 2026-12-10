@@ -5,10 +5,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 @RequiredArgsConstructor
@@ -28,19 +32,16 @@ public class SecurityConfig {
                 http
                                 .csrf(csrf -> csrf.disable())
 
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                                .exceptionHandling(exception -> exception.authenticationEntryPoint(
+                                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+
                                 .authorizeHttpRequests(auth -> auth
-
-                                                // Authentication APIs
-                                                .requestMatchers("/api/v1/auth/**")
-                                                .permitAll()
-
-                                                // Admin-only APIs
-                                                .requestMatchers("/api/v1/admin/**")
-                                                .hasRole("ADMIN")
-
-                                                // Everything else requires login
-                                                .anyRequest()
-                                                .authenticated())
+                                                .requestMatchers("/api/v1/auth/**").permitAll()
+                                                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                                                .anyRequest().authenticated())
 
                                 .addFilterBefore(
                                                 jwtAuthenticationFilter,
@@ -48,4 +49,5 @@ public class SecurityConfig {
 
                 return http.build();
         }
+
 }
